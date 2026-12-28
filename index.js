@@ -1,5 +1,5 @@
 require('dotenv').config();
-const express
+const express = require('express');
 const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -44,21 +44,22 @@ const requireAdmin = (req, res, next) => {
   next();
 };
 
-app.post('/api/auth/register', async (req, res) => {
-  const { name, email, phone, password } = req.body;
-  try {
-    const hash = await bcrypt.hash(password, 10);
-    const result = await pool.query(
-      'INSERT INTO users (name, email, phone, password_hash) VALUES ($1, $2, $3, $4) RETURNING id, name, email, role',
-      [name, email, phone, hash]
-    );
-    const user = result.rows[0];
-    const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET);
-    res.status(201).json({ user, token });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+app.post('/api/auth/register',
+  async (req, res) => {
+    const { name, email, phone, password } = req.body;
+    try {
+      const hash = await bcrypt.hash(password, 10);
+      const result = await pool.query(
+        'INSERT INTO users (name, email, phone, password_hash) VALUES ($1, $2, $3, $4) RETURNING id, name, email, role',
+        [name, email, phone, hash]
+      );
+      const user = result.rows[0];
+      const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET);
+      res.status(201).json({ user, token });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
 
 app.post('/api/auth/login', async (req, res) => {
   const { identifier, password } = req.body;
@@ -133,7 +134,7 @@ app.post('/api/webhook/gateway', async (req, res) => {
       await client.query('UPDATE transactions SET status = $1 WHERE trx_id = $2', ['completed', trx_id]);
       await client.query('UPDATE users SET balance = balance + (SELECT amount FROM transactions WHERE trx_id = $2) WHERE id = (SELECT user_id FROM transactions WHERE trx_id = $2)', ['completed', trx_id]);
     } else {
-      await client.query('UPDATE transactions SET status = $1 WHERE trx_id = $2', ['rejected', trx_id]);
+      await client.query('UPDATE transactions SET status = $1 WHERE trx_id = $2', ['failed', trx_id]);
     }
     await client.query('COMMIT');
     res.status(200).json({ received: true });
@@ -196,4 +197,3 @@ app.get('/api/admin/ggr-report', authenticate, requireAdmin, async (req, res) =>
 
 const PORT = process.env.PORT || 10000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-
