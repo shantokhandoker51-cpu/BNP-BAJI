@@ -108,3 +108,22 @@ EXECUTE FUNCTION update_updated_at_column();
 -- GRANT USAGE ON SCHEMA public TO app_user;
 -- GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO app_user;
 -- GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO app_user;
+/src
+├── config/
+│   ├── db.js
+│   └── env.js
+├── middleware/
+│   ├── auth.js
+│   ├── error.js
+│   └── ssl.js
+├── routes/
+│   ├── auth.js
+│   ├── webhook.js
+│   └── index.js
+├── services/
+│   ├── jwt.js
+│   ├── password.js
+│   └── payment.js
+├── utils/
+│   └── logger.js
+└── server.js
